@@ -1,0 +1,467 @@
+اولا انا شغال اكنها فروع و دا الفرع االي علي الشمال و هبعت اسكرين شوت لك اللي عندي و هتفهم انهي يخص انهي 
+
+
+الفرع الأول ----------- الاصفر
+
+router 5 : 
+ 1 - هنعرف البورتات 
+
+int fa0/1
+ ip address 70.0.0.1 255.0.0.0
+ no shutdown
+
+int fa0/0
+ ip address 60.0.0.2 255.0.0.0
+ no shutdown
+
+2 - هنعرف ال rip 
+
+router rip
+ version 2
+ network 70.0.0.0
+ network 60.0.0.0
+ no auto-summary
+
+router 4 : 
+
+1 - ports
+
+int fa0/1
+ ip address 60.0.0.1 255.0.0.0
+ no shutdown
+
+int fa0/0
+ ip address 50.0.0.2 255.0.0.0
+ no shutdown
+
+2 - rip 
+
+router rip
+ version 2
+ network 60.0.0.0
+ no auto-summary
+
+
+ال rip ممكن تشيل  version 2 و هيشتغل كدا علي  version 1 و دا عادي و رضوا مش هتفرق 
+
+
+
+3 - ospf علشان الروتر التاني اللي جنبه 
+
+router ospf 1
+ network 50.0.0.0 0.255.255.255 area 0
+
+ 4 - Redistribution
+
+router rip
+ redistribute ospf 1 metric 1
+
+router ospf 1
+ redistribute rip subnets
+
+
+
+router 0 : 
+
+1 - ports 
+
+int fa0/0
+ ip address 50.0.0.1 255.0.0.0
+ no shutdown
+
+2- ospf 
+router ospf 1
+ network 50.0.0.0 0.255.255.255 area 0
+
+ انا هعمل ال frame relay اخر حاجه فا سبها دلوقتي 
+
+
+
+ادي لل pc's ip  انا مديهم 
+
+pc 3 : 
+IP: 70.0.0.3
+Mask: 255.0.0.0
+GW: 70.0.0.1
+
+pc 4 : 
+
+IP: 70.0.0.2
+Mask: 255.0.0.0
+GW: 70.0.0.1
+
+المفروض لما تجرب هتلاقي الفرع شغال مع نفسه  تمام 
+
+
+
+
+
+
+
+
+
+الفرع التاني  ----------- الأخضر 
+
+
+Router2 : 
+
+int fa0/1
+ ip address 40.0.0.1 255.0.0.0
+ no shutdown
+
+
+
+pc 1 : 
+IP: 40.0.0.2
+GW: 40.0.0.1
+Mask: 255.0.0.0
+
+pc 2:
+IP: 40.0.0.3
+GW: 40.0.0.1
+Mask: 255.0.0.0
+
+هنظبط كام حاجه في الفرع دا بس مش دلوقتي فا ركز معايه  اشطا ؟ 
+
+
+
+
+
+
+
+
+
+
+الفرع التالت ------------- البنفسج
+
+Router1 : 
+
+1 - ports 
+int fa0/0
+ ip address 20.0.0.1 255.0.0.0
+ no shutdown
+
+2- EIGRP 5 
+
+router eigrp 5
+ network 20.0.0.0
+ no auto-summary
+
+
+Router6 : 
+
+1 - ports 
+
+int fa0/0
+ ip add 20.0.0.2 255.0.0.0
+ no shut
+
+int fa0/1
+ ip add 30.0.0.1 255.0.0.0
+ no shut
+
+
+2-EIGRP 5 
+
+router eigrp 5
+ network 20.0.0.0
+ no auto-summary
+
+ redistribute eigrp 8 metric 10000 100 255 1 1500   دا مهم 
+
+
+3 - EIGRP 8
+
+router eigrp 8
+ network 30.0.0.0
+ no auto-summary
+
+ redistribute eigrp 5 metric 10000 100 255 1 1500 دا مهم 
+
+
+
+
+
+Router8 : 
+
+ports : دا مع الحيه اللي برا 
+
+int fa0/0
+ ip address 30.0.0.2 255.0.0.0
+ no shutdown
+
+
+
+1 -Subinterfaces   دي علشان ال vlans 
+
+int fa0/1.10
+ encapsulation dot1Q 10
+ ip add 192.168.5.1 255.255.255.0
+
+int fa0/1.20
+ encapsulation dot1Q 20
+ ip add 192.168.6.1 255.255.255.0
+
+
+2 - EIGRP 8:
+
+router eigrp 8
+ network 30.0.0.0
+ network 192.168.5.0
+ network 192.168.6.0
+ no auto-summary
+
+3 - switch : 
+
+vlan 10
+vlan 20
+
+int fa0/1
+ switchport mode trunk
+
+int fa0/2
+ switchport mode access
+ switchport access vlan 10
+
+int fa0/3
+ switchport mode access
+ switchport access vlan 20
+
+
+ pc 5 :
+IP: 192.168.5.2
+Mask: 255.255.255.0
+GW: 192.168.5.1
+
+
+pc 6 : 
+IP: 192.168.6.2
+Mask: 255.255.255.0
+GW: 192.168.6.1
+
+
+
+
+
+الفرع الرابع و الأخير : الاطماطمي 
+
+
+route9 : 
+ 1 - ports 
+int fa0/1
+ ip add 192.168.2.1 255.255.255.0
+
+int fa0/0
+ ip add 90.0.0.2 255.0.0.0
+
+2- eigrp
+router eigrp 90
+ network 90.0.0.0
+ network 192.168.2.0
+ no auto-summary
+
+
+pc 7 : 
+IP: 192.168.2.2
+GW: 192.168.2.1
+
+pc 9 : 
+
+IP: 192.168.2.3
+GW: 192.168.2.1
+
+
+router 10 : 
+
+1 - ports 
+int fa0/1
+ ip add 192.168.1.1 255.255.255.0
+
+int fa0/0
+ ip add 80.0.0.2 255.0.0.0
+
+2 - ospf 
+router ospf 1
+ network 80.0.0.0 0.255.255.255 area 0
+ network 192.168.1.0 0.0.0.255 area 0
+
+
+
+pc 8 : 
+IP: 192.168.1.2
+GW: 192.168.1.1
+
+pc 10:
+IP: 192.168.1.3
+GW: 192.168.1.1
+
+
+
+router 3 : اهم واحد و ركز احنا هنربط هنا 
+
+1 - ports 
+
+int fa0/0
+ ip add 90.0.0.1 255.0.0.0
+
+int fa0/1
+ ip add 80.0.0.1 255.0.0.0
+
+2 - eigrp
+router eigrp 90
+ network 90.0.0.0
+ network 192.168.2.0
+ no auto-summary
+
+3 -ospf
+
+router ospf 1
+ network 80.0.0.0 0.255.255.255 area 0
+
+احنا هنا معملناش redistribute هنعمل قدام 
+
+
+
+
+
+
+-----------------------------------------------
+
+frame realay 
+
+
+1 -Router0 
+
+int s0/1/0
+ encapsulation frame-relay
+ ip add 10.10.10.1 255.0.0.0
+ frame-relay interface-dlci 100
+ frame-relay interface-dlci 200
+ frame-relay interface-dlci 300
+
+router ospf 1
+ network 10.0.0.0 0.255.255.255 area 0
+
+
+
+2 - Router1 
+
+int s0/1/0
+ encapsulation frame-relay
+ ip add 10.10.10.2 255.0.0.0
+ frame-relay interface-dlci 400
+ frame-relay interface-dlci 500
+ frame-relay interface-dlci 600
+
+router ospf 1
+ network 10.0.0.0 0.255.255.255 area 0
+
+
+
+3 - Router3
+int s0/1/0
+ encapsulation frame-relay
+ ip add 10.10.10.3 255.0.0.0
+ frame-relay interface-dlci 700
+ frame-relay interface-dlci 800
+ frame-relay interface-dlci 900
+
+router ospf 1
+ network 10.0.0.0 0.255.255.255 area 0
+
+
+4 -Router2
+
+int s0/1/0
+ encapsulation frame-relay
+ ip add 10.10.10.4 255.0.0.0
+ frame-relay interface-dlci 10
+ frame-relay interface-dlci 20
+ frame-relay interface-dlci 30
+
+router ospf 1
+ network 10.0.0.0 0.255.255.255 area 0
+ network 40.0.0.0 0.255.255.255 area 0
+
+
+
+و بعد كدا خش ال cloud و ربت ال dlci ببعض 
+
+
+----------------------------------------------------
+اخر حاجه و دي اهم حاجه و ركز اوي اوي 
+
+احنا هنا عاوزين نخلي كل الفروع تكلم بعض بس لازم يكلموا بعض بنفس ال routing protocol و دا اللي هنعمله 
+هنراجع علي كل ال redistributions 
+
+
+
+
+
+Router3 : كان فيه EIGRP90و  OSPF معملناش ليهم redistributions هنعملها دلوقتي 
+
+router eigrp 90
+ network 90.0.0.0
+ network 192.168.2.0
+ no auto-summary
+ redistribute ospf 1 metric 10000 100 255 1 1500
+
+router ospf 1
+ network 80.0.0.0 0.255.255.255 area 0
+ redistribute eigrp 90 subnets
+
+
+Router6 : هناكد برضوا 
+
+router eigrp 5
+ redistribute eigrp 8 metric 10000 100 255 1 1500
+
+router eigrp 8
+ redistribute eigrp 5 metric 10000 100 255 1 1500
+
+router 4 : 
+router rip
+ version 2
+ network 60.0.0.0
+ no auto-summary
+ redistribute ospf 1 metric 1
+
+router ospf 1
+ network 50.0.0.0 0.255.255.255 area 0
+ redistribute rip subnets
+
+
+Router 6 : 
+
+router eigrp 5
+ network 20.0.0.0
+ no auto-summary
+ redistribute eigrp 8 metric 10000 100 255 1 1500
+
+router eigrp 8
+ network 30.0.0.0
+ no auto-summary
+ redistribute eigrp 5 metric 10000 100 255 1 1500
+
+
+
+Router 1  : 
+router eigrp 5
+ network 20.0.0.0
+ no auto-summary
+ redistribute ospf 1 metric 10000 100 255 1 1500
+
+router ospf 1
+ network 10.0.0.0 0.255.255.255 area 0
+ redistribute eigrp 5 subnets
+
+
+
+
+
+
+
+
+
+
+
